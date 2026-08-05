@@ -1,0 +1,157 @@
+@import "tailwindcss";
+
+/* ---- Light theme (canonical) ---- */
+:root {
+  --bg: #f6f5f1;
+  --surface: #ffffff;
+  --surface-alt: #f1efe8;
+  --border: #e6e3da;
+  --border-strong: #ddd9cd;
+  --text: #22252a;
+  --text-2: #5d6167;
+  --text-3: #8a8e93;
+  --text-faint: #a19c8f;
+  --axis: #9a9ea3;
+  --overline: #8a8577;
+  --accent: #c7761e;
+  --link: #9a6317;
+  --link-hover: #7c4e10;
+  --grid: #ece9e0;
+
+  --ink-bg: #22252a;
+  --ink-fg: #f6f5f1;
+
+  --sel-bg: #22252a;
+  --sel-fg: #f6f5f1;
+  --sel-bd: #22252a;
+
+  --tile-hero-bg: #22252a;
+  --tile-hero-fg: #f6f5f1;
+
+  --series-te: #c7761e;
+  --series-h: #2e7d8c;
+  --series-p: #5a5f9e;
+  --series-l: #a98a2b;
+
+  /* fixed accents (same in light + dark) */
+  --live: #4e9b5f;
+  --success-bg: rgba(78, 155, 95, 0.15);
+  --success-fg: #4e9b5f;
+  --pending-bg: rgba(199, 118, 30, 0.14);
+  --pending-fg: #b5731e;
+
+  --map-land: #efece3;
+  --map-coast: #cfc9bb;
+  --map-halo: #f6f5f1;
+  --map-label: #6b6f75;
+  --map-ink: #33373d;
+}
+
+/* ---- Dark theme ---- */
+:root[data-theme="dark"] {
+  --bg: #14161a;
+  --surface: #1c1f24;
+  --surface-alt: #22262c;
+  --border: #262a31;
+  --border-strong: #33383f;
+  --text: #e8e6df;
+  --text-2: #8b8f96;
+  --text-3: #6e737b;
+  --text-faint: #5c6169;
+  --axis: #5c6169;
+  --overline: #6e737b;
+  --accent: #e8a54b;
+  --link: #e8a54b;
+  --link-hover: #f2be74;
+  --grid: #262a31;
+
+  --ink-bg: #2a241a;
+  --ink-fg: #e8a54b;
+
+  --sel-bg: #2a241a;
+  --sel-fg: #e8a54b;
+  --sel-bd: #4a3a22;
+
+  --tile-hero-bg: #1c1f24;
+  --tile-hero-fg: #f2efe6;
+
+  --series-te: #e8a54b;
+  --series-h: #5fb7c9;
+  --series-p: #9aa0e8;
+  --series-l: #d9b95c;
+
+  --map-land: #22262c;
+  --map-coast: #3a3f47;
+  --map-halo: #14161a;
+  --map-label: #8b8f96;
+  --map-ink: #8b8f96;
+}
+
+/* prefers-color-scheme default when the user hasn't chosen */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --bg: #14161a; --surface: #1c1f24; --surface-alt: #22262c; --border: #262a31;
+    --border-strong: #33383f; --text: #e8e6df; --text-2: #8b8f96; --text-3: #6e737b;
+    --text-faint: #5c6169; --axis: #5c6169; --overline: #6e737b; --accent: #e8a54b;
+    --link: #e8a54b; --link-hover: #f2be74; --grid: #262a31;
+    --ink-bg: #2a241a; --ink-fg: #e8a54b; --sel-bg: #2a241a; --sel-fg: #e8a54b; --sel-bd: #4a3a22;
+    --tile-hero-bg: #1c1f24; --tile-hero-fg: #f2efe6;
+    --series-te: #e8a54b; --series-h: #5fb7c9; --series-p: #9aa0e8; --series-l: #d9b95c;
+    --map-land: #22262c; --map-coast: #3a3f47; --map-halo: #14161a; --map-label: #8b8f96; --map-ink: #8b8f96;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-alt: var(--surface-alt);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-text-2: var(--text-2);
+  --color-accent: var(--accent);
+  --font-sans: var(--font-sans);
+  --font-serif: var(--font-serif);
+  --font-mono: var(--font-mono);
+  --font-sinhala: var(--font-sinhala);
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+html {
+  scrollbar-gutter: stable;
+}
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans), var(--font-sinhala), system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+a {
+  color: var(--link);
+  text-decoration: none;
+}
+a:hover {
+  color: var(--link-hover);
+}
+
+@keyframes kgSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes kgFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

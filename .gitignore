@@ -1,0 +1,23 @@
+# dependencies
+/node_modules
+
+# next.js
+/.next/
+next-env.d.ts
+
+# typescript
+*.tsbuildinfo
+
+# testing
+/coverage
+
+# env files (never commit real keys)
+.env*
+!.env.local.example
+
+# vercel
+.vercel
+
+# misc
+.DS_Store
+npm-debug.log*
