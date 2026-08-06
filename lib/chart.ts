@@ -46,6 +46,25 @@ export interface ChartOpts {
   band: boolean;
   width: number;
   height: number;
+  // Hard bounds for the axis, e.g. a percentage cannot exceed 0-100.
+  axisMin?: number;
+  axisMax?: number;
+}
+
+// Nearest "round" interval (1, 2, 2.5, 5, 10, ...) that splits range into ~target steps.
+function niceStep(range: number, target: number) {
+  const raw = (range || 1) / target;
+  const magnitude = Math.pow(10, Math.floor(Math.log10(raw)));
+  const normalized = raw / magnitude;
+  const factor = normalized <= 1 ? 1 : normalized <= 2 ? 2 : normalized <= 2.5 ? 2.5 : normalized <= 5 ? 5 : 10;
+  return factor * magnitude;
+}
+
+// Decimals the step itself needs, so a 0.25 step labels 21.25 rather than 21.3.
+function decimalsFor(step: number) {
+  const text = (+step.toFixed(6)).toString();
+  const dot = text.indexOf('.');
+  return dot === -1 ? 0 : Math.min(3, text.length - dot - 1);
 }
 
 // Ported from the handoff's buildChart: min-max band + area + line + ticks.
@@ -70,24 +89,32 @@ export function buildChart(series: SeriesPt[], opts: ChartOpts): BuiltChart | nu
   if (bandPts) vals = vals.concat(bandPts.map((b) => b.lo), bandPts.map((b) => b.hi));
 
   let lo = Math.min(...vals), hi = Math.max(...vals);
-  const pad = (hi - lo) * 0.09 || 1;
+  if (hi === lo) { lo -= 0.5; hi += 0.5; }
+  const pad = (hi - lo) * 0.02;
   lo -= pad;
   hi += pad;
+
+  // Snap the axis to round values so labels read 10/15/20 rather than 8.2/16.7/25.1.
+  const yStep = niceStep(hi - lo, 5);
+  lo = Math.floor(lo / yStep) * yStep;
+  hi = Math.ceil(hi / yStep) * yStep;
+  if (opts.axisMin !== undefined) lo = Math.max(lo, opts.axisMin);
+  if (opts.axisMax !== undefined) hi = Math.min(hi, opts.axisMax);
+  const tickDec = decimalsFor(yStep);
 
   const x = (i: number) => padL + f(i) * (W - padL - padR);
   const y = (v: number) => padT + (1 - (v - lo) / (hi - lo)) * (H - padT - padB);
 
-  const yTicks = [0, 1, 2, 3].map((i) => {
-    const v = lo + ((hi - lo) * i) / 3;
-    const yy = y(v);
-    return { ty: +(yy + 3.5).toFixed(1), label: v.toFixed(opts.dec) };
-  });
-  const grid = [0, 1, 2, 3]
-    .map((i) => {
-      const v = lo + ((hi - lo) * i) / 3;
-      return `M${padL},${y(v).toFixed(1)}H${W - padR}`;
-    })
-    .join("");
+  const tickValues: number[] = [];
+  for (let v = lo; v <= hi + yStep / 2; v += yStep) {
+    tickValues.push(+v.toFixed(6));
+  }
+
+  const yTicks = tickValues.map((v) => ({
+    ty: +(y(v) + 3.5).toFixed(1),
+    label: v.toFixed(tickDec),
+  }));
+  const grid = tickValues.map((v) => `M${padL},${y(v).toFixed(1)}H${W - padR}`).join("");
 
   const line = "M" + pts.map((p, i) => `${x(i).toFixed(1)},${y(p.avg).toFixed(1)}`).join("L");
   const area = line + `L${x(n - 1).toFixed(1)},${H - padB}L${padL},${H - padB}Z`;
