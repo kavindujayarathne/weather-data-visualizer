@@ -4,14 +4,26 @@ import { createAdminClient } from "@/lib/database/admin";
 import { ingestProfile } from "@/lib/imports/ingest";
 import { parseUploadPayload, detectSynthetic, UPLOAD_LIMITS } from "@/lib/validation";
 import { sha256 } from "@/lib/checksum";
-import { slugify } from "@/lib/slug";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
 export const runtime = "nodejs";
 
-function nameFromFilename(filename: string): string {
-  const base = filename.replace(/\.json$/i, "").replace(/[-_]+/g, " ").trim();
-  if (!base) return "Uploaded Profile";
-  return base.replace(/\b\w/g, (c) => c.toUpperCase());
+// Tolerates the older "kalagunaya-profile-N" slugs alongside "profile-N".
+const NUMBERED_SLUG = /^(?:kalagunaya-)?profile-(\d+)$/;
+
+/* Profiles are numbered by the platform, never named from the uploaded
+   filename, so every profile reads the same in the public list. */
+async function nextProfileIdentity(db: SupabaseClient) {
+  const { data } = await db.from("weather_profiles").select("slug");
+
+  let highest = 0;
+  for (const row of data ?? []) {
+    const match = NUMBERED_SLUG.exec(row.slug as string);
+    if (match) highest = Math.max(highest, Number(match[1]));
+  }
+
+  const n = highest + 1;
+  return { name: `Profile ${n}`, slug: `profile-${n}` };
 }
 
 export async function POST(req: Request) {
@@ -40,13 +52,13 @@ export async function POST(req: Request) {
   }
 
   const { isSynthetic } = detectSynthetic(parsed.records);
-  const name = nameFromFilename(file.name);
 
   try {
     const db = createAdminClient();
+    const identity = await nextProfileIdentity(db);
     const result = await ingestProfile(db, {
-      name,
-      slug: slugify(name),
+      name: identity.name,
+      slug: identity.slug,
       records: parsed.records,
       checksum: sha256(text),
       filename: file.name,
@@ -54,6 +66,7 @@ export async function POST(req: Request) {
       uploadedBy: user.id,
       status: "public",
     });
+
     return NextResponse.json(result);
   } catch (err) {
     return NextResponse.json(

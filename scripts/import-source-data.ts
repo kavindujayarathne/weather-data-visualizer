@@ -11,11 +11,11 @@ import { parseUploadPayload } from '../lib/validation';
 const SOURCE_DIR = join(process.cwd(), 'source-data');
 
 const SOURCES = [
-  { file: 'Kalagunaya_v2 (1).json', name: 'Kalagunaya Profile 1', slug: 'kalagunaya-profile-1' },
-  { file: 'Kalagunaya_v2 (2).json', name: 'Kalagunaya Profile 2', slug: 'kalagunaya-profile-2' },
-  { file: 'Kalagunaya_v2 (4).json', name: 'Kalagunaya Profile 3', slug: 'kalagunaya-profile-3' },
-  { file: 'Kalagunaya_v2 (5).json', name: 'Kalagunaya Profile 4', slug: 'kalagunaya-profile-4' },
-  { file: 'kalagunaya_v2.V3.json', name: 'Kalagunaya Profile 5', slug: 'kalagunaya-profile-5' },
+  { file: 'Kalagunaya_v2 (1).json', name: 'Profile 1', slug: 'profile-1' },
+  { file: 'Kalagunaya_v2 (2).json', name: 'Profile 2', slug: 'profile-2' },
+  { file: 'Kalagunaya_v2 (4).json', name: 'Profile 3', slug: 'profile-3' },
+  { file: 'Kalagunaya_v2 (5).json', name: 'Profile 4', slug: 'profile-4' },
+  { file: 'kalagunaya_v2.V3.json', name: 'Profile 5', slug: 'profile-5' },
 ];
 
 async function main() {

@@ -1,12 +1,12 @@
 "use client";
 
 import geo from "@/lib/lk-geo.json";
-import { sinhalaName } from "@/lib/locations";
 
 interface Station {
   slug: string;
   name: string;
   location_label?: string | null;
+  location_label_si?: string | null;
   latitude: number | null;
   longitude: number | null;
 }
@@ -67,7 +67,7 @@ export function LkMap({
         const color = "var(--accent)";
         const left = st.dLon < 80.6;
         const label = st.location_label ?? st.name;
-        const si = sinhalaName(st.location_label);
+        const si = st.location_label_si ?? null;
         return (
           <g key={st.slug} style={{ cursor: "pointer" }} onClick={() => onSelect(st.slug)}>
             <title>{label}</title>

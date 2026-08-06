@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { normalizeFile } from '../normalization';
 import { dominantCoordinate } from '../geo';
+import { reverseGeocodePlace } from '../geocode';
 import type { NormalizedReading } from '../types';
 
 export interface IngestOptions {
@@ -87,6 +88,10 @@ export async function ingestProfile(db: SupabaseClient, opts: IngestOptions): Pr
   const marker = dominantCoordinate(normalized.accepted);
   const slug = await uniqueSlug(db, opts.slug);
 
+  // Location comes from the readings' own coordinates. Nulls on failure: a
+  // geocoder outage must not fail an import.
+  const place = await reverseGeocodePlace(marker?.latitude, marker?.longitude);
+
   const importReceipt = await db
     .from('data_imports')
     .insert({
@@ -103,7 +108,8 @@ export async function ingestProfile(db: SupabaseClient, opts: IngestOptions): Pr
     .insert({
       name: opts.name,
       slug,
-      location_label: null,
+      location_label: place.label,
+      location_label_si: place.labelSi,
       representative_latitude: marker?.latitude ?? null,
       representative_longitude: marker?.longitude ?? null,
       source_filename: opts.filename,

@@ -79,7 +79,7 @@ export default function LoginPage() {
           {error && <div style={{ fontSize: 13.5, color: "#c0392b" }}>{error}</div>}
           <button
             type="submit" disabled={loading}
-            style={{ fontFamily: "inherit", fontSize: 15.5, fontWeight: 600, background: "var(--ink-bg)", color: "var(--ink-fg)", border: "none", borderRadius: 999, padding: 13, cursor: "pointer", marginTop: 6, opacity: loading ? 0.7 : 1 }}
+            style={{ fontFamily: "inherit", fontSize: 15, fontWeight: 600, background: "var(--ink-bg)", color: "var(--ink-fg)", border: "none", borderRadius: 999, minHeight: 42, padding: "0 18px", cursor: "pointer", marginTop: 6, opacity: loading ? 0.7 : 1 }}
           >
             {loading ? "Signing in…" : "Sign in"}
           </button>
@@ -88,7 +88,7 @@ export default function LoginPage() {
           Accounts are provisioned by the administrator. No public registration.
         </div>
         <div style={{ textAlign: "center", marginTop: 18 }}>
-          <Link href="/" style={{ fontSize: 13.5 }}>← Back to public site</Link>
+          <Link href="/" style={{ fontSize: 13.5 }}>Back to public site</Link>
         </div>
       </div>
     </div>

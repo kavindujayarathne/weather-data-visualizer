@@ -10,6 +10,7 @@ create table if not exists public.weather_profiles (
   name                     text not null,
   slug                     text not null unique,
   location_label           text,
+  location_label_si        text,
   representative_latitude  double precision,
   representative_longitude double precision,
   source_filename          text,
@@ -24,6 +25,9 @@ create table if not exists public.weather_profiles (
   reading_count            integer not null default 0,
   created_at               timestamptz not null default now()
 );
+
+-- Added after the initial cut; keeps this file re-runnable on an existing database.
+alter table public.weather_profiles add column if not exists location_label_si text;
 
 create unique index if not exists weather_profiles_checksum_key
   on public.weather_profiles (source_checksum)
@@ -148,7 +152,7 @@ as $$
   select coalesce(json_agg(row_to_json(p) order by p.name), '[]'::json)
   from (
     select
-      wp.slug, wp.name, wp.location_label,
+      wp.slug, wp.name, wp.location_label, wp.location_label_si,
       wp.representative_latitude  as latitude,
       wp.representative_longitude as longitude,
       wp.is_synthetic, wp.reading_count,
@@ -201,6 +205,7 @@ begin
     'slug',          v_profile.slug,
     'name',          v_profile.name,
     'location_label', v_profile.location_label,
+    'location_label_si', v_profile.location_label_si,
     'latitude',      v_profile.representative_latitude,
     'longitude',     v_profile.representative_longitude,
     'is_synthetic',  v_profile.is_synthetic,

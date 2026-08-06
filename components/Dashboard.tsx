@@ -5,13 +5,11 @@ import type { PublicProfile, Metric } from "@/lib/types";
 import type { SeriesPt } from "@/lib/chart";
 import { METRIC_META, PRIMARY_METRICS } from "@/lib/metrics";
 import { fmtDate, fmtDateShort, fmtNum } from "@/lib/format";
-import { sinhalaName } from "@/lib/locations";
 import { cardTitle, dataFigure, display, microLabel, sectionLabel, sinhala } from "@/lib/typography";
 import { LkMap } from "./LkMap";
 import { WeatherChart } from "./WeatherChart";
 
 const n2 = (i: number) => String(i + 1).padStart(2, "0");
-const shortName = (name: string) => name.replace(/^Kalagunaya\s+/i, "");
 
 export function Dashboard({ profiles }: { profiles: PublicProfile[] }) {
   const [slug, setSlug] = useState(profiles[0]?.slug ?? "");
@@ -26,7 +24,7 @@ export function Dashboard({ profiles }: { profiles: PublicProfile[] }) {
   const tos = profiles.map((p) => p.observed_to).filter(Boolean) as string[];
   const archiveRange =
     froms.length && tos.length
-      ? `${fmtDate(froms.reduce((a, b) => (a < b ? a : b)))} – ${fmtDate(tos.reduce((a, b) => (a > b ? a : b)))}`
+      ? `${fmtDate(froms.reduce((a, b) => (a < b ? a : b)))} - ${fmtDate(tos.reduce((a, b) => (a > b ? a : b)))}`
       : "";
 
   useEffect(() => {
@@ -48,8 +46,8 @@ export function Dashboard({ profiles }: { profiles: PublicProfile[] }) {
   if (!sel) return null;
 
   const md = METRIC_META[metric];
-  const heroLabel = sel.location_label ?? shortName(sel.name);
-  const heroSinhala = sinhalaName(sel.location_label);
+  const heroLabel = sel.location_label ?? sel.name;
+  const heroSinhala = sel.location_label_si;
 
   let peakV = -Infinity, peakD = "", lowV = Infinity, lowD = "";
   series.forEach((pt) => {
@@ -60,10 +58,15 @@ export function Dashboard({ profiles }: { profiles: PublicProfile[] }) {
   const dispPeak = hasExtremes ? md.toDisplay(peakV) : null;
   const dispLow = hasExtremes ? md.toDisplay(lowV) : null;
   const dispRange = dispPeak != null && dispLow != null ? dispPeak - dispLow : null;
-  const netVals = md.avgField
-    ? profiles.map((p) => p[md.avgField!] as number | null).filter((v): v is number => v != null)
+  // Baseline = the other profiles, weighted by how many readings each contributes,
+  // so a 19-reading profile cannot pull it as hard as a 5,000-reading one.
+  const peers = md.avgField
+    ? profiles.filter((p) => p.slug !== sel.slug && p[md.avgField!] != null && p.reading_count > 0)
     : [];
-  const netAvg = netVals.length ? netVals.reduce((a, b) => a + b, 0) / netVals.length : null;
+  const netWeight = peers.reduce((sum, p) => sum + p.reading_count, 0);
+  const netAvg = netWeight
+    ? peers.reduce((sum, p) => sum + (p[md.avgField!] as number) * p.reading_count, 0) / netWeight
+    : null;
   const myAvg = md.avgField ? (sel[md.avgField] as number | null) : null;
   const netDelta = myAvg != null && netAvg != null ? md.toDisplay(myAvg) - md.toDisplay(netAvg) : null;
 
@@ -81,7 +84,7 @@ export function Dashboard({ profiles }: { profiles: PublicProfile[] }) {
             )}
           </div>
           <div style={{ fontSize: 14, color: "var(--text-2)", marginTop: 8 }}>
-            {fmtDate(sel.observed_from)} – {fmtDate(sel.observed_to)}
+            {fmtDate(sel.observed_from)} - {fmtDate(sel.observed_to)}
             {sel.latitude != null && ` · ${sel.latitude.toFixed(2)}°N, ${sel.longitude?.toFixed(2)}°E`} · {sel.reading_count.toLocaleString()} records
           </div>
           <div
@@ -112,16 +115,18 @@ export function Dashboard({ profiles }: { profiles: PublicProfile[] }) {
         {/* Chart card */}
         <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 16, padding: "22px 20px" }}>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex min-w-0 gap-1.5 overflow-x-auto" style={{ scrollbarWidth: "none" }}>
               {PRIMARY_METRICS.map((k) => {
                 const active = k === metric;
                 return (
                   <button
                     key={k}
                     onClick={() => setMetric(k)}
-                    className="whitespace-nowrap"
+                    className="shrink-0 whitespace-nowrap"
                     style={{
-                      fontFamily: "inherit", fontSize: 14.5, fontWeight: 600, padding: "8px 16px", borderRadius: 999, cursor: "pointer",
+                      fontFamily: "inherit", fontSize: 14, fontWeight: 600, borderRadius: 999, cursor: "pointer",
+                      minHeight: 34, padding: "0 15px",
+                      display: "inline-flex", alignItems: "center", justifyContent: "center",
                       background: active ? "var(--sel-bg)" : "transparent",
                       color: active ? "var(--sel-fg)" : "var(--text-2)",
                       border: `1px solid ${active ? "var(--sel-bd)" : "var(--border-strong)"}`,
@@ -132,7 +137,7 @@ export function Dashboard({ profiles }: { profiles: PublicProfile[] }) {
                 );
               })}
             </div>
-            <div className="flex gap-1 self-start" style={{ background: "var(--surface-alt)", borderRadius: 999, padding: 3 }}>
+            <div className="flex gap-1 self-start" style={{ background: "var(--surface-alt)", borderRadius: 999, padding: 2 }}>
               {(["season", "recent"] as const).map((r) => {
                 const active = r === range;
                 return (
@@ -140,7 +145,9 @@ export function Dashboard({ profiles }: { profiles: PublicProfile[] }) {
                     key={r}
                     onClick={() => setRange(r)}
                     style={{
-                      fontFamily: "inherit", fontSize: 13.5, fontWeight: 600, padding: "7px 15px", borderRadius: 999, cursor: "pointer", border: "none",
+                      fontFamily: "inherit", fontSize: 13, fontWeight: 600, borderRadius: 999, cursor: "pointer", border: "none",
+                      minHeight: 30, padding: "0 15px",
+                      display: "inline-flex", alignItems: "center", justifyContent: "center",
                       background: active ? "var(--surface)" : "transparent",
                       color: active ? "var(--text)" : "var(--overline)",
                       textTransform: "capitalize",
@@ -154,7 +161,7 @@ export function Dashboard({ profiles }: { profiles: PublicProfile[] }) {
           </div>
           <div className="flex flex-wrap items-baseline justify-between gap-x-4" style={{ margin: "18px 0 4px" }}>
             <div style={cardTitle}>{md.name} · {range === "recent" ? "recent" : "season archive"}</div>
-            <div style={{ fontSize: 13.5, color: "var(--text-3)" }}>{sel.name} — {md.unit} · avg with min–max</div>
+            <div style={{ fontSize: 13.5, color: "var(--text-3)" }}>{sel.name} · {md.unit} · avg with min-max</div>
           </div>
           <WeatherChart series={series} metric={metric} />
         </div>
@@ -163,10 +170,10 @@ export function Dashboard({ profiles }: { profiles: PublicProfile[] }) {
         <div>
           <div style={{ ...sectionLabel, margin: "2px 0 10px" }}>{md.name} · in context</div>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <ContextCard label="Peak" value={fmtNum(dispPeak, md.dec)} unit={md.unit} sub={hasExtremes ? fmtDateShort(peakD) : "—"} accent />
-            <ContextCard label="Low" value={fmtNum(dispLow, md.dec)} unit={md.unit} sub={hasExtremes ? fmtDateShort(lowD) : "—"} />
-            <ContextCard label="Range" value={fmtNum(dispRange, md.dec)} unit={md.unit} sub="highest − lowest" />
-            <ContextCard label="Vs network" value={netDelta != null ? `${netDelta >= 0 ? "+" : ""}${fmtNum(netDelta, md.dec)}` : "--"} unit={md.unit} sub={`avg across ${netVals.length} stations`} />
+            <ContextCard label="Peak" value={fmtNum(dispPeak, md.dec)} unit={md.unit} sub={hasExtremes ? fmtDateShort(peakD) : "--"} accent />
+            <ContextCard label="Low" value={fmtNum(dispLow, md.dec)} unit={md.unit} sub={hasExtremes ? fmtDateShort(lowD) : "--"} />
+            <ContextCard label="Range" value={fmtNum(dispRange, md.dec)} unit={md.unit} sub="highest - lowest" />
+            <ContextCard label="Vs network" value={netDelta != null ? `${netDelta >= 0 ? "+" : ""}${fmtNum(netDelta, md.dec)}` : "--"} unit={md.unit} sub={`vs ${peers.length} other stations`} />
           </div>
         </div>
       </div>
@@ -186,13 +193,10 @@ export function Dashboard({ profiles }: { profiles: PublicProfile[] }) {
                   style={{ padding: "12px 12px", borderRadius: 10, cursor: "pointer", background: active ? "var(--surface-alt)" : "transparent" }}
                 >
                   <div style={{ minWidth: 0, marginRight: 8, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                    <span style={{ fontSize: 15, fontWeight: 600, color: active ? "var(--text)" : "var(--text-2)" }}>{shortName(p.name)}</span>
+                    <span style={{ fontSize: 15, fontWeight: 600, color: active ? "var(--text)" : "var(--text-2)" }}>{p.name}</span>
                     {p.location_label && <span style={{ fontSize: 14, color: "var(--text-3)" }}> · {p.location_label}</span>}
                   </div>
-                  <div className="flex items-baseline" style={{ gap: 10, flexShrink: 0 }}>
-                    <div style={{ ...dataFigure, fontSize: 14, color: active ? "var(--accent)" : "var(--text)" }}>{fmtNum(p.avg_temperature, 1)}°</div>
-                    <div style={{ ...dataFigure, fontSize: 12.5, fontWeight: 500, color: "var(--text-3)", width: 40, textAlign: "right" }}>{fmtNum(p.avg_humidity, 0)}%</div>
-                  </div>
+                  <div style={{ ...dataFigure, fontSize: 14, flexShrink: 0, color: active ? "var(--accent)" : "var(--text)" }}>{fmtNum(p.avg_temperature, 1)}°</div>
                 </div>
               );
             })}

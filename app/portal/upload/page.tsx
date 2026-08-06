@@ -29,7 +29,7 @@ export default async function UploadPage() {
     const station = Array.isArray(wp) ? wp[0]?.name : wp?.name;
     return {
       file: r.filename ?? "upload.json",
-      station: station ?? "—",
+      station: station ?? "--",
       recs: r.accepted_count ?? 0,
       when: r.created_at ? new Date(r.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "",
       status: r.status === "completed" ? "Published" : r.status === "processing" ? "Processing" : String(r.status),
@@ -41,7 +41,7 @@ export default async function UploadPage() {
       email={user.email ?? "contributor"}
       stations={overview?.profile_count ?? 0}
       records={overview?.reading_count ?? 0}
-      lastSync={uploads[0]?.when ?? "—"}
+      lastSync={uploads[0]?.when ?? "--"}
       uploads={uploads}
     />
   );

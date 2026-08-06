@@ -148,7 +148,7 @@ export function PortalView({
                 <div style={{ ...dataFigure, fontSize: 12, fontWeight: 500, color: "var(--text-faint)" }}>{(file.size / 1024).toFixed(0)} KB</div>
               </div>
               <div className="flex items-center gap-3" style={{ marginTop: 14 }}>
-                <button onClick={publish} style={{ fontFamily: "inherit", fontSize: 14.5, fontWeight: 600, background: "var(--ink-bg)", color: "var(--ink-fg)", border: "none", borderRadius: 999, padding: "11px 24px", cursor: "pointer" }}>Publish to network</button>
+                <button onClick={publish} style={{ fontFamily: "inherit", fontSize: 14, fontWeight: 600, background: "var(--ink-bg)", color: "var(--ink-fg)", border: "none", borderRadius: 999, minHeight: 38, padding: "0 22px", cursor: "pointer" }}>Publish to network</button>
                 <button onClick={reset} style={{ fontFamily: "inherit", fontSize: 13.5, cursor: "pointer", color: "var(--overline)", background: "transparent", border: "none" }}>Cancel</button>
               </div>
             </div>
@@ -169,7 +169,7 @@ export function PortalView({
                 {result.accepted.toLocaleString()} records accepted · {result.rejected} rejected · {result.warnings} flagged
               </div>
               <div className="flex justify-center gap-3.5" style={{ marginTop: 18 }}>
-                <button onClick={reset} style={{ fontFamily: "inherit", fontSize: 14, fontWeight: 600, background: "transparent", color: "var(--text)", border: "1px solid var(--text)", borderRadius: 999, padding: "9px 20px", cursor: "pointer" }}>Upload another</button>
+                <button onClick={reset} style={{ fontFamily: "inherit", fontSize: 14, fontWeight: 600, background: "transparent", color: "var(--text)", border: "1px solid var(--text)", borderRadius: 999, minHeight: 34, padding: "0 18px", cursor: "pointer" }}>Upload another</button>
                 <Link href="/" style={{ fontSize: 14, alignSelf: "center" }}>View public site</Link>
               </div>
             </div>
@@ -178,7 +178,7 @@ export function PortalView({
           {phase === "error" && (
             <div style={{ textAlign: "center", padding: "24px 10px" }}>
               <div style={{ fontSize: 14.5, color: "#c0392b", fontWeight: 600 }}>{error}</div>
-              <button onClick={reset} style={{ fontFamily: "inherit", marginTop: 14, fontSize: 14, fontWeight: 600, background: "transparent", color: "var(--text)", border: "1px solid var(--text)", borderRadius: 999, padding: "9px 20px", cursor: "pointer" }}>Try again</button>
+              <button onClick={reset} style={{ fontFamily: "inherit", marginTop: 14, fontSize: 14, fontWeight: 600, background: "transparent", color: "var(--text)", border: "1px solid var(--text)", borderRadius: 999, minHeight: 34, padding: "0 18px", cursor: "pointer" }}>Try again</button>
             </div>
           )}
         </div>
@@ -210,7 +210,7 @@ export function PortalView({
           <div style={{ background: "var(--surface-alt)", borderRadius: 16, padding: "16px 20px" }}>
             <div style={cardTitle}>Role-based access</div>
             <div style={{ fontSize: 13.5, color: "var(--text-2)", lineHeight: 1.55, marginTop: 7 }}>
-              Contributors upload and manage their own station datasets. Public visitors explore every visualisation — raw downloads stay disabled for everyone.
+              Contributors upload and manage their own station datasets. Public visitors explore every visualisation. Raw downloads stay disabled for everyone.
             </div>
           </div>
         </div>

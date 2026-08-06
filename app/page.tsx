@@ -18,7 +18,7 @@ export default async function HomePage() {
     error = err instanceof Error ? err.message : "Unknown error";
   }
 
-  const range = overview ? `${fmtMonth(overview.observed_from)} – ${fmtMonth(overview.observed_to)}` : "";
+  const range = overview ? `${fmtMonth(overview.observed_from)} - ${fmtMonth(overview.observed_to)}` : "";
 
   return (
     <div style={{ minHeight: "100vh", background: "var(--bg)", display: "flex", flexDirection: "column" }}>
@@ -38,7 +38,7 @@ export default async function HomePage() {
           <ThemeToggle />
           <Link
             href="/portal"
-            style={{ fontSize: 14.5, fontWeight: 600, color: "var(--text)", background: "transparent", border: "1px solid var(--text)", borderRadius: 999, padding: "9px 22px" }}
+            style={{ fontSize: 14, fontWeight: 600, color: "var(--text)", background: "transparent", border: "1px solid var(--text)", borderRadius: 999, minHeight: 34, padding: "0 18px", display: "inline-flex", alignItems: "center" }}
           >
             Sign in
           </Link>

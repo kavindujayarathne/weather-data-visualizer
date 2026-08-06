@@ -44,7 +44,11 @@ export function ThemeToggle() {
         background: "transparent",
         border: "1px solid var(--border-strong)",
         borderRadius: 999,
-        padding: "7px 13px",
+        minHeight: 34,
+        padding: "0 13px",
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
         cursor: "pointer",
       }}
     >

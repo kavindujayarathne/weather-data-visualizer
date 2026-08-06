@@ -5,6 +5,7 @@ export interface ProfileDetail {
   slug: string;
   name: string;
   location_label: string | null;
+  location_label_si: string | null;
   latitude: number | null;
   longitude: number | null;
   is_synthetic: boolean;
