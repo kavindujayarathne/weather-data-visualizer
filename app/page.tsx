@@ -53,9 +53,8 @@ export default async function HomePage() {
         <Dashboard profiles={profiles} />
       )}
 
-      <footer className="mt-auto flex flex-col gap-1.5 px-4 py-6 text-center sm:flex-row sm:justify-between sm:text-left lg:px-9" style={{ borderTop: "1px solid var(--border)", fontSize: 13.5, color: "var(--overline)" }}>
-        <div>Open weather intelligence for Sri Lanka.</div>
-        <div>View-only · downloads disabled · © 2026</div>
+      <footer className="mt-auto px-4 py-6 text-center lg:px-9" style={{ borderTop: "1px solid var(--border)", fontSize: 13.5, color: "var(--overline)" }}>
+        Kalagunaya Observatory · Sri Lanka · © {new Date().getFullYear()}
       </footer>
     </div>
   );

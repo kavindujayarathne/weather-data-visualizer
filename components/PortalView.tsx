@@ -217,7 +217,7 @@ export function PortalView({
       </main>
 
       <footer className="mt-auto px-6 py-4" style={{ borderTop: "1px solid var(--border)", fontSize: 12.5, color: "var(--text-faint)", textAlign: "center" }}>
-        Kalagunaya Observatory · contributor portal · © 2026
+        Kalagunaya Observatory · Contributor portal · © {new Date().getFullYear()}
       </footer>
     </div>
   );
